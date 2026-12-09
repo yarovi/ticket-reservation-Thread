@@ -54,6 +54,7 @@ server:
 pubsub:
   project-id: ${PUBSUB_PROJECT_ID}
   topic-id: ${PUBSUB_TOPIC_ID}
+  credentials-json: ${GCP_CREDENTIALS_JSON:}
   #subscription: ${PUBSUB_SUBSCRIPTION_ID:passenger-checked-in-subscription}
 
 logging:
