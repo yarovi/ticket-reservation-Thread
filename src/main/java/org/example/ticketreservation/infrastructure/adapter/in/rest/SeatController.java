@@ -4,6 +4,9 @@ import org.example.ticketreservation.application.port.in.ListSeatsUseCase;
 import org.example.ticketreservation.domain.model.Seat;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.assembler.SeatResponseAssembler;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.response.SeatResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +22,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/v1/trips")
+@Tag(name = "Asientos", description = "Consulta de disponibilidad y estado de asientos por viaje.")
 public class SeatController {
 
   private final ListSeatsUseCase listSeatsUseCase;
@@ -44,6 +48,9 @@ public class SeatController {
   */
 
   @GetMapping("/{tripId}/seats")
+  @Operation(summary = "Listar asientos del viaje", description = "Devuelve la colección HATEOAS de asientos asociados al viaje.")
+  @ApiResponse(responseCode = "200", description = "Colección de asientos del viaje, posiblemente vacía.")
+  @ApiResponse(responseCode = "404", description = "Viaje no encontrado.")
   public ResponseEntity<
       CollectionModel<EntityModel<SeatResponse>>
       > findSeatsByTrip(

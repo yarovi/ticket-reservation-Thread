@@ -16,6 +16,12 @@ spring:
     gcp:
       project-id: ${PUBSUB_PROJECT_ID}
 
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_UI_ENABLED:false}
+
 management:
   endpoints:
     web:

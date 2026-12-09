@@ -13,6 +13,9 @@ import org.example.ticketreservation.infrastructure.adapter.in.rest.assembler.Re
 import org.example.ticketreservation.infrastructure.adapter.in.rest.request.ConfirmReservationRequest;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.request.CreateReservationRequest;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.response.ReservationResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +29,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/v1/reservations")
+@Tag(name = "Reservas", description = "Creación, consulta, cancelación y confirmación de reservas.")
 public class ReservationController {
 
   private final ReserveTicketUseCase reserveTicketUseCase;
@@ -135,6 +139,11 @@ public class ReservationController {
   //New response with HATEOAS links
 
   @PostMapping
+  @Operation(summary = "Crear reserva", description = "Reserva un asiento disponible. Puede responder 404 si cliente, viaje o asiento no existen, 400 si el asiento no pertenece al viaje y 409 si ya no está disponible.")
+  @ApiResponse(responseCode = "201", description = "Reserva creada; consulta su estado y enlaces HATEOAS para continuar.")
+  @ApiResponse(responseCode = "400", description = "El asiento no pertenece al viaje solicitado.")
+  @ApiResponse(responseCode = "404", description = "Cliente, viaje o asiento no encontrado.")
+  @ApiResponse(responseCode = "409", description = "El asiento ya no está disponible.")
   public ResponseEntity<EntityModel<ReservationResponse>> create(
       @RequestBody CreateReservationRequest request
   ) {
@@ -162,6 +171,9 @@ public class ReservationController {
   }
 
   @GetMapping("/{reservationCode}")
+  @Operation(summary = "Consultar reserva", description = "Busca una reserva por código. Si no existe, responde 404 sin cuerpo.")
+  @ApiResponse(responseCode = "200", description = "Reserva encontrada.")
+  @ApiResponse(responseCode = "404", description = "Reserva no encontrada; respuesta sin cuerpo.")
   public ResponseEntity<EntityModel<ReservationResponse>> findByCode(
       @PathVariable String reservationCode
   ) {
@@ -176,6 +188,10 @@ public class ReservationController {
   }
 
   @DeleteMapping("/{reservationCode}")
+  @Operation(summary = "Cancelar reserva", description = "Cancela una reserva cancelable y libera su asiento. Puede responder 404 si no existe o 409 si no puede cancelarse.")
+  @ApiResponse(responseCode = "200", description = "Reserva cancelada.")
+  @ApiResponse(responseCode = "404", description = "Reserva no encontrada.")
+  @ApiResponse(responseCode = "409", description = "La reserva no puede cancelarse en su estado actual.")
   public ResponseEntity<EntityModel<ReservationResponse>> cancel(
       @PathVariable String reservationCode
   ) {
@@ -189,6 +205,8 @@ public class ReservationController {
   }
 
   @GetMapping
+  @Operation(summary = "Buscar reservas por estado", description = "Devuelve una colección HATEOAS para el estado indicado. El parámetro status es obligatorio.")
+  @ApiResponse(responseCode = "200", description = "Colección de reservas para el estado indicado, posiblemente vacía.")
   public ResponseEntity<
       CollectionModel<EntityModel<ReservationResponse>>
       > findByStatus(
@@ -217,6 +235,11 @@ public class ReservationController {
 
 
   @PostMapping("/{reservationCode}/confirmation")
+  @Operation(summary = "Confirmar reserva", description = "Confirma el pago y genera el ticket. Puede responder 404 si no existe la reserva, 400 si el código o monto son inválidos y 409 si la reserva expiró.")
+  @ApiResponse(responseCode = "200", description = "Pago confirmado y ticket generado.")
+  @ApiResponse(responseCode = "400", description = "Código de pago o monto inválido.")
+  @ApiResponse(responseCode = "404", description = "Reserva no encontrada.")
+  @ApiResponse(responseCode = "409", description = "La reserva expiró.")
   public ResponseEntity<Ticket> confirm(
       @PathVariable String reservationCode,
       @RequestBody ConfirmReservationRequest request

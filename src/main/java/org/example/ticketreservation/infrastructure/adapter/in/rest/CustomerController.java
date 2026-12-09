@@ -8,6 +8,9 @@ import org.example.ticketreservation.infrastructure.adapter.in.rest.assembler.Cu
 import org.example.ticketreservation.infrastructure.adapter.in.rest.request.CreateCustomerRequest;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.request.UpdateCustomerRequest;
 import org.example.ticketreservation.infrastructure.adapter.in.rest.response.CustomerResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +24,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/v1/customers")
+@Tag(name = "Clientes", description = "Creación, consulta, actualización y eliminación de clientes.")
 public class CustomerController {
 
   private final CreateCustomerUseCase createCustomerUseCase;
@@ -113,6 +117,9 @@ public class CustomerController {
   */
 
   @PostMapping
+  @Operation(summary = "Crear cliente", description = "Registra un cliente y devuelve su representación HATEOAS.")
+  @ApiResponse(responseCode = "201", description = "Cliente creado.")
+  @ApiResponse(responseCode = "400", description = "El correo ya está registrado.")
   public ResponseEntity<EntityModel<CustomerResponse>> create(
       @RequestBody CreateCustomerRequest request
   ) {
@@ -139,6 +146,9 @@ public class CustomerController {
   }
 
   @GetMapping("/{customerId}")
+  @Operation(summary = "Consultar cliente", description = "Busca un cliente por identificador. Si no existe, responde 404 sin cuerpo.")
+  @ApiResponse(responseCode = "200", description = "Cliente encontrado.")
+  @ApiResponse(responseCode = "404", description = "Cliente no encontrado; respuesta sin cuerpo.")
   public ResponseEntity<EntityModel<CustomerResponse>> findById(
       @PathVariable Long customerId
   ) {
@@ -153,6 +163,8 @@ public class CustomerController {
   }
 
   @GetMapping
+  @Operation(summary = "Listar clientes", description = "Devuelve la colección HATEOAS de clientes, incluido su enlace self.")
+  @ApiResponse(responseCode = "200", description = "Colección de clientes, posiblemente vacía.")
   public ResponseEntity<
       CollectionModel<EntityModel<CustomerResponse>>
       > findAll() {
@@ -178,6 +190,10 @@ public class CustomerController {
   }
 
   @PutMapping("/{customerId}")
+  @Operation(summary = "Actualizar cliente", description = "Actualiza los datos del cliente indicado.")
+  @ApiResponse(responseCode = "200", description = "Cliente actualizado.")
+  @ApiResponse(responseCode = "400", description = "El correo o identificador ya está registrado.")
+  @ApiResponse(responseCode = "404", description = "Cliente no encontrado.")
   public ResponseEntity<EntityModel<CustomerResponse>> update(
       @PathVariable Long customerId,
       @RequestBody UpdateCustomerRequest request
@@ -202,6 +218,9 @@ public class CustomerController {
   }
 
   @DeleteMapping("/{customerId}")
+  @Operation(summary = "Eliminar cliente", description = "Elimina el cliente indicado y responde 204 si la operación termina correctamente.")
+  @ApiResponse(responseCode = "204", description = "Cliente eliminado.")
+  @ApiResponse(responseCode = "404", description = "Cliente no encontrado.")
   public ResponseEntity<Void> delete(
       @PathVariable Long customerId
   ) {
