@@ -26,29 +26,34 @@ public class PubSubConfiguration {
         properties.topicId()
     );
 
-    return Publisher.newBuilder(topicName)
-        .setCredentialsProvider(
-            FixedCredentialsProvider.create(
-                resolveCredentials(properties)
-            )
-        )
-        .build();
+    var builder = Publisher.newBuilder(topicName);
+
+    if (properties.credentialsJson() != null
+        && !properties.credentialsJson().isBlank()) {
+
+      builder.setCredentialsProvider(
+          FixedCredentialsProvider.create(
+              resolveCredentials(properties)
+          )
+      );
+    }
+
+    return builder.build();
   }
 
   private GoogleCredentials resolveCredentials(
       PubSubProperties properties
   ) throws IOException {
 
-    String credentialsJson = properties.credentialsJson();
-
-    if (credentialsJson == null || credentialsJson.isBlank()) {
-      return GoogleCredentials.getApplicationDefault();
-    }
-
     try (var inputStream = new ByteArrayInputStream(
-        credentialsJson.getBytes(StandardCharsets.UTF_8)
+        properties.credentialsJson()
+            .getBytes(StandardCharsets.UTF_8)
     )) {
-      return UserCredentials.fromStream(inputStream);
+      return ServiceAccountCredentials
+          .fromStream(inputStream)
+          .createScoped(
+              "https://www.googleapis.com/auth/pubsub"
+          );
     }
   }
 }
