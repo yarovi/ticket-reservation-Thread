@@ -4,13 +4,13 @@
 
 Evaluar cómo incorporar documentación navegable de la API REST con OpenAPI/Swagger, manteniendo el comportamiento actual. La iniciativa debe limitarse a infraestructura y documentación: no cambiar rutas, códigos HTTP, payloads, reglas de negocio, persistencia, transacciones ni manejo de errores. Las dependencias y anotaciones OpenAPI deben permanecer en infraestructura; no se modifican Domain, Application, puertos ni casos de uso.
 
-El documento contrasta los archivos `pom.xml`, `design.md`, `flujov1.md` y `ARQUITECTURA_HEXAGONAL.md` con el código actual. En caso de diferencia, la implementación de código se toma como fuente del comportamiento vigente.
+El documento contrasta los archivos `../pom.xml`, `design.md`, `flujov1.md` y `docs/ARQUITECTURA_HEXAGONAL.md` con el código actual. En caso de diferencia, la implementación de código se toma como fuente del comportamiento vigente.
 
 ## 2. Contexto verificado
 
 ### Dependencias y ejecución
 
-`pom.xml` declara Spring Boot `4.1.1` y Java `21`. Para la API ya están presentes:
+`../pom.xml` declara Spring Boot `4.1.1` y Java `21`. Para la API ya están presentes:
 
 - `spring-boot-starter-web`: controladores Spring MVC.
 - `spring-boot-starter-validation`: infraestructura de validación.
@@ -37,7 +37,7 @@ Fuentes consultadas: [guía oficial de springdoc](https://github.com/springdoc/s
 - `design.md` dibuja un adaptador REST “todavía no implementado”, una estructura objetivo que incluye componentes futuros como Mongo y Pub/Sub, y H2 embebido.
 - `flujov1.md` presenta el flujo conceptual de reserva desde una solicitud hacia el caso de uso y telemetría.
 - En el código actual sí existen `TicketReservationApplication` y cuatro controladores REST bajo `infrastructure/adapter/in/rest`. Los controladores traducen solicitudes HTTP a comandos/casos de uso y parte de las respuestas usa assemblers HATEOAS.
-- El `pom.xml` actual declara PostgreSQL/JDBC y MongoDB, no H2. La presencia de dependencias no demuestra por sí sola que todos los adaptadores estén habilitados o usados en cada entorno.
+- El `../pom.xml` actual declara PostgreSQL/JDBC y MongoDB, no H2. La presencia de dependencias no demuestra por sí sola que todos los adaptadores estén habilitados o usados en cada entorno.
 
 Los `.md` se deben actualizar como parte de la documentación definitiva para distinguir arquitectura objetivo de funcionalidad implementada y no presentar REST como pendiente.
 
@@ -177,7 +177,7 @@ Para el estado actual se recomienda generar la especificación desde el código 
 
 ## 8. Archivos que previsiblemente cambiarían al implementar
 
-- `pom.xml`: dependencia springdoc con versión compatible verificada.
+- `../pom.xml`: dependencia springdoc con versión compatible verificada.
 - `src/main/java/org/example/ticketreservation/infrastructure/adapter/in/rest/*.java`: anotaciones de operaciones y respuestas; solo si hacen falta.
 - Configuración de infraestructura (`application.yml` y configuración específica del perfil local): flags de OpenAPI/Swagger UI; ambos apagados por defecto.
 - Un archivo de configuración OpenAPI bajo `infrastructure/config` o junto al adaptador REST: únicamente si se define `OpenAPI` bean, grupos o ajustes adicionales.
@@ -186,13 +186,13 @@ Para el estado actual se recomienda generar la especificación desde el código 
 
 ## 9. Resultado de ejecución de Etapa 1
 
-**Alcance efectivamente ejecutado:** lectura de `pom.xml`, los tres `.md`, controladores, assemblers, DTO de entrada/salida, configuración y manejador global; consulta de metadata/POMs publicados de springdoc; ejecución de `mvn -q test` antes de la dependencia. No se modificaron dependencias ni código de producción durante esta etapa.
+**Alcance efectivamente ejecutado:** lectura de `../pom.xml`, los tres `.md`, controladores, assemblers, DTO de entrada/salida, configuración y manejador global; consulta de metadata/POMs publicados de springdoc; ejecución de `mvn -q test` antes de la dependencia. No se modificaron dependencias ni código de producción durante esta etapa.
 
 | Verificación | Resultado |
 |---|---|
 | Inventario de API | 12 mappings de método activos en cuatro controladores; 7 claves de ruta efectivas. La octava expresión es el prefijo `/api/v1/trips` sin operación HTTP. |
 | Línea base de pruebas | Maven ejecutó 6 pruebas: 5 pasaron y 1 falló. Falla preexistente reportada: `ReservationServiceTest.shouldExpireReservationAndReleaseSeat`, que esperaba `ReservationExpiredException` y no la recibió (`ReservationServiceTest.java:286`). |
-| Cobertura HTTP de regresión | No hay `@WebMvcTest`, MockMvc ni pruebas de integración/controller en `src/test`; solo tests de servicios. Content-Type, cabeceras, HAL y errores HTTP no tienen una línea base automatizada. |
+| Cobertura HTTP de regresión | No hay `@WebMvcTest`, MockMvc ni pruebas de integración/controller en `../src/test`; solo tests de servicios. Content-Type, cabeceras, HAL y errores HTTP no tienen una línea base automatizada. |
 | Compatibilidad springdoc | La documentación oficial confirma springdoc 3.x para Boot 4.x y Java 17+. Los POM publicados alinean 3.1.1 con Boot 4.1.0 y 3.2.1 con Boot 4.2.0; 3.1.1 es candidato para validación con Boot 4.1.1, pero la compatibilidad transitiva efectiva no queda demostrada sin resolver el árbol combinado y arrancar/compilar una integración. |
 | Configuración por ambiente | `application.yml` actual no contiene propiedades springdoc ni perfiles que las activen. Requisito acordado para implementación: defaults apagados y activación local explícita, sin tocar exposición de Actuator. |
 | Restricción arquitectónica | No se requiere modificar Domain, Application, puertos ni casos de uso; cualquier dependencia/configuración/anotación va en infraestructura. |

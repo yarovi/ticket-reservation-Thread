@@ -38,6 +38,13 @@ management:
 
 reservation:
   expiration: ${RESERVATION_EXPIRATION:PT30M}
+app:
+  security:
+    service-code: ${SECURITY_SERVICE_CODE:ticket-reservation}
+  openapi:
+    servers:
+      local: ${OPENAPI_SERVER_LOCAL:http://localhost:8080}
+      cloud: ${OPENAPI_SERVER_CLOUD:}
 
 server:
   port: ${SERVER_PORT:8080}

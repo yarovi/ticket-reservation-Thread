@@ -72,7 +72,7 @@ Este documento resume las clases implementadas, las pendientes y los puntos que 
    - Esto es un acoplamiento fuerte a la infraestructura y dificulta la prueba unitaria del caso de uso.
 
 5. Resolver la carga inicial de datos y recursos SQL.
-   - `SchemaInitializer` intenta leer archivos SQL, pero estos no están en `src/main/resources` y el proyecto no parece estar usando ese flujo de forma consistente.
+   - `SchemaInitializer` intenta leer archivos SQL, pero estos no están en `../src/main/resources` y el proyecto no parece estar usando ese flujo de forma consistente.
 
 6. Completar o quitar clases huérfanas.
    - `DataLoader` está vacío y no se usa.
@@ -108,7 +108,7 @@ Este documento resume las clases implementadas, las pendientes y los puntos que 
 
 3. Recursos SQL ubicados en un lugar incorrecto
    - `schema.sql` y `data.sql` están dentro de `src/main/java/.../database`.
-   - En Maven/Java, los archivos SQL deben estar normalmente en `src/main/resources` para ser cargados con el `ClassLoader` de forma reproducible.
+   - En Maven/Java, los archivos SQL deben estar normalmente en `../src/main/resources` para ser cargados con el `ClassLoader` de forma reproducible.
    - `SchemaInitializer` intenta cargarlos con `getResourceAsStream(fileName)`, lo cual puede fallar si no están en la ruta de recursos.
 
 4. `JdbcReservationRepository` recibe `Connection` y además guarda un `connectionFactory` que no se usa.
@@ -151,7 +151,7 @@ Este documento resume las clases implementadas, las pendientes y los puntos que 
 ## 5. Recomendación de próximos pasos
 
 1. Renombrar los paquetes con errores de ortografía.
-2. Mover `schema.sql` y `data.sql` a `src/main/resources`.
+2. Mover `schema.sql` y `data.sql` a `../src/main/resources`.
 3. Crear un arreglo de inyección de dependencias más limpio (constructor injection con interfaces y configuración de wiring).
 4. Separar transacciones y acceso a BD del servicio de caso de uso.
 5. Implementar un adaptador de entrada (REST/CLI) y un bootstrapping real.

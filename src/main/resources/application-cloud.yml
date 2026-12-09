@@ -1,0 +1,28 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+      connection-timeout: 5000
+      idle-timeout: 60000
+
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+
+  swagger-ui:
+    enabled: ${SWAGGER_UI_ENABLED:true}
+    persist-authorization: false
+
+app:
+  security:
+    service-code: ${SECURITY_SERVICE_CODE:ticket-reservation}
+
+  openapi:
+    servers:
+      local: ${OPENAPI_SERVER_LOCAL:http://localhost:8080}
+      cloud: ${OPENAPI_SERVER_CLOUD:}
