@@ -125,6 +125,11 @@
                     <target>${java.version}</target>
                 </configuration>
             </plugin>
+            <!-- Empaquetado ejecutable de Spring Boot -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
         </plugins>
     </build>
 </project>
