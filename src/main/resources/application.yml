@@ -48,9 +48,6 @@ app:
       local: ${OPENAPI_SERVER_LOCAL:http://localhost:8080}
       cloud: ${OPENAPI_SERVER_CLOUD:}
 
-server:
-  port: ${SERVER_PORT:8080}
-
 pubsub:
   project-id: ${PUBSUB_PROJECT_ID}
   topic-id: ${PUBSUB_TOPIC_ID}
